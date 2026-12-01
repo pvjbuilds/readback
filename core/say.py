@@ -11,6 +11,9 @@ warnings.filterwarnings("ignore")
 from pathlib import Path
 import onnxruntime
 from kokoro_onnx import Kokoro
+from kokoro_onnx.config import EspeakConfig
+import espeakng_loader
+from readback import espeak_data_path   # core/ is on sys.path when run as a script
 import soundfile as sf
 
 # onnxruntime ships a telemetry uploader thread; if its HTTP reply lands during
@@ -18,10 +21,11 @@ import soundfile as sf
 # unexpectedly"), which also skips afplay in the hook's `&&` chain.
 onnxruntime.disable_telemetry_events()
 
-ROOT = Path(__file__).resolve().parent.parent   # bin/ -> project root
+ROOT = Path(__file__).resolve().parent.parent   # core/ -> project root
 MODELS = ROOT / "models"
 
-k = Kokoro(str(MODELS / "kokoro-v1.0.onnx"), str(MODELS / "voices-v1.0.bin"))
+k = Kokoro(str(MODELS / "kokoro-v1.0.onnx"), str(MODELS / "voices-v1.0.bin"),
+           espeak_config=EspeakConfig(data_path=espeak_data_path(espeakng_loader.get_data_path())))
 
 if sys.argv[1] == "--list":
     print(" ".join(sorted(k.get_voices())))

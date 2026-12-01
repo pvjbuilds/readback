@@ -31,6 +31,18 @@ def save_config(cfg):
     finally:
         if os.path.exists(tmp): os.unlink(tmp)
 
+def espeak_data_path(data, limit=120):
+    # espeak-ng keeps its data path in a fixed-size buffer; a longer path fails with no clear error.
+    if len(data) <= limit: return data
+    link = home() / 'espeak-ng-data'; link.parent.mkdir(parents=True, exist_ok=True)
+    if link.is_symlink() or link.is_file(): link.unlink()
+    elif link.is_dir() and (link / '.source').exists() and (link / '.source').read_text() != data: shutil.rmtree(link)
+    if not link.exists():
+        try: link.symlink_to(data, target_is_directory=True)
+        except OSError:  # Windows without symlink rights: copy once (about 10 MB)
+            shutil.copytree(data, link); (link / '.source').write_text(data)
+    return str(link)
+
 def log(source, session, result):
     state().mkdir(parents=True, exist_ok=True)
     with (state() / 'fires.log').open('a') as f: f.write(f'{time.strftime("%F %T")} {source} {session or "-"} {result}\n')

@@ -52,6 +52,13 @@ def install_models():
         else: urllib.request.urlretrieve(MODEL_BASE + '/' + name, p)
         if digest(p) != expected: p.unlink(missing_ok=True); raise RuntimeError('Model hash mismatch: ' + name)
     return 'ready'
+def render_test():
+    # A broken voice must fail the install, not surface later as silence.
+    if os.environ.get('READBACK_SKIP_VENV') == '1': return True
+    out = rb.home()/'state/install-test.wav'; out.parent.mkdir(parents=True, exist_ok=True); out.unlink(missing_ok=True)
+    p = subprocess.run([str(venv_python()), str(ROOT/'core/say.py'), 'bm_george', str(out), '1.3'], input='Readback is installed.', text=True, capture_output=True)
+    if p.returncode or not out.exists(): print((p.stderr or '').strip()[-400:], file=sys.stderr); return False
+    return True
 def hook_command(): return quoted(python()) + ' ' + quoted(ROOT/'adapters/claude_code_stop.py')
 def claude_install():
     base = Path.home()/'.claude'; settings = base/'settings.json'
@@ -86,6 +93,7 @@ def targets(value):
 def install(args):
     preflight(); v = install_venv(); m=install_models()
     cfg=rb.load_config(); cfg['home']=str(ROOT); rb.save_config(cfg)
+    if not render_test(): raise RuntimeError('Voice render failed (error above). Run: python3 install.py verify')
     results=[]
     for agent in targets(args.agents): results.append((agent, claude_install() if agent == 'claude' else codex_install()))
     if not args.no_sound: rb.speak('Readback is installed.', cfg, raw=True)
@@ -97,6 +105,7 @@ def verify():
     py=venv_python(); checks.append(('venv', py.exists() and subprocess.run([str(py),'-c','import kokoro_onnx'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode == 0))
     checks.append(('models', all((ROOT/'models'/n).exists() and digest(ROOT/'models'/n)==h for n,h in hashes().items())))
     config=rb.home()/'config.json'; checks.append(('config', config.exists() and rb.load_config()['home']==str(ROOT)))
+    checks.append(('voice render', checks[0][1] and checks[1][1] and render_test()))
     for agent in targets('auto'):
         if agent == 'claude':
             base=Path.home()/'.claude'

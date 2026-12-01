@@ -26,3 +26,12 @@ with tempfile.TemporaryDirectory() as d:
 # min_chars boundary: exactly min_chars speaks, one less stays silent.
 c=dict(r.DEFAULTS); s='Word '*23+'Words'  # 120 chars after strip
 assert len(s)==120 and r.extract(s, c) != '' and r.extract(s[:119], c) == ''
+# espeak-ng silently fails on long data paths: long ones get a short link under READBACK_HOME.
+with tempfile.TemporaryDirectory() as d:
+    os.environ['READBACK_HOME']=str(Path(d)/'rb')
+    data=Path(d)/('x'*150)/'espeak-ng-data'; data.mkdir(parents=True); (data/'phontab').write_text('p')
+    short=Path(d)/'s'; short.mkdir()
+    assert r.espeak_data_path(str(short)) == str(short)
+    got=Path(r.espeak_data_path(str(data))); assert got == r.home()/'espeak-ng-data' and (got/'phontab').read_text()=='p'
+    other=Path(d)/('y'*150)/'espeak-ng-data'; other.mkdir(parents=True); (other/'phontab').write_text('q')
+    assert (Path(r.espeak_data_path(str(other)))/'phontab').read_text()=='q'   # stale link replaced
