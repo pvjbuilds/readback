@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="t d">
+  <title id="t">readback</title>
+  <desc id="d">A coding agent's reply in a terminal window. Its first and last lines are highlighted and turn into sound waves: readback speaks them aloud, offline.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f1a2b"/>
+      <stop offset="1" stop-color="#1b1036"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffb547"/>
+      <stop offset="1" stop-color="#ff5fa2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <g fill="#ffffff" opacity="0.04">
+    <circle cx="1120" cy="110" r="220"/>
+    <circle cx="150" cy="590" r="160"/>
+  </g>
+
+  <!-- terminal card -->
+  <g transform="translate(80 150)">
+    <rect width="560" height="360" rx="18" fill="#0b1220" stroke="#2b3a55" stroke-width="2"/>
+    <circle cx="30" cy="28" r="7" fill="#ff5f57"/>
+    <circle cx="54" cy="28" r="7" fill="#febc2e"/>
+    <circle cx="78" cy="28" r="7" fill="#28c840"/>
+    <text x="280" y="33" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#6b7a99">agent reply</text>
+    <!-- first line: highlighted -->
+    <rect x="22" y="62" width="516" height="38" rx="8" fill="#ffb547" opacity="0.16"/>
+    <rect x="36" y="76" width="380" height="11" rx="5.5" fill="#ffb547"/>
+    <!-- body lines -->
+    <g fill="#33415c">
+      <rect x="36" y="124" width="470" height="9" rx="4.5"/>
+      <rect x="36" y="150" width="420" height="9" rx="4.5"/>
+      <rect x="36" y="176" width="455" height="9" rx="4.5"/>
+      <rect x="36" y="202" width="300" height="9" rx="4.5"/>
+      <rect x="36" y="228" width="440" height="9" rx="4.5"/>
+      <rect x="36" y="254" width="360" height="9" rx="4.5"/>
+    </g>
+    <!-- last line: highlighted -->
+    <rect x="22" y="290" width="516" height="38" rx="8" fill="#ff5fa2" opacity="0.16"/>
+    <rect x="36" y="304" width="330" height="11" rx="5.5" fill="#ff5fa2"/>
+  </g>
+
+  <!-- connectors from the two lines to the waves -->
+  <g fill="none" stroke-width="3" stroke-linecap="round" opacity="0.8">
+    <path d="M610 231 C 680 231, 690 330, 760 330" stroke="#ffb547"/>
+    <path d="M610 459 C 680 459, 690 350, 760 350" stroke="#ff5fa2"/>
+  </g>
+
+  <!-- sound waves -->
+  <g fill="url(#wave)" transform="translate(770 340)">
+    <rect x="0"   y="-14" width="10" height="28"  rx="5"/>
+    <rect x="22"  y="-34" width="10" height="68"  rx="5"/>
+    <rect x="44"  y="-58" width="10" height="116" rx="5"/>
+    <rect x="66"  y="-36" width="10" height="72"  rx="5"/>
+    <rect x="88"  y="-78" width="10" height="156" rx="5"/>
+    <rect x="110" y="-48" width="10" height="96"  rx="5"/>
+    <rect x="132" y="-24" width="10" height="48"  rx="5"/>
+    <rect x="154" y="-62" width="10" height="124" rx="5"/>
+    <rect x="176" y="-30" width="10" height="60"  rx="5"/>
+    <rect x="198" y="-12" width="10" height="24"  rx="5"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="1200" y="120" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="76" fill="#ffffff" letter-spacing="-1">readback</text>
+  <text x="1200" y="166" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="27" fill="#c9d3e6">Your coding agent, out loud.</text>
+  <g font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#8e9bb8" text-anchor="end">
+    <text x="1200" y="520">Offline Kokoro voice · no API key · no tokens</text>
+    <text x="1200" y="552">Claude Code · Codex CLI · any agent that runs a command</text>
+  </g>
+</svg>

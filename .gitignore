@@ -1,0 +1,15 @@
+# Model weights — 349 MB, and kokoro-v1.0.onnx alone exceeds GitHub's 100 MB
+# per-file limit. setup.sh re-downloads them; they are never committed.
+models/*.onnx
+models/*.bin
+
+# Environment, created in its final home by setup.sh
+venv/
+__pycache__/
+*.pyc
+
+.DS_Store
+.env
+
+# Build checkpoints (local only)
+.build/
