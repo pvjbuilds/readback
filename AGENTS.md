@@ -62,8 +62,8 @@ or three candidates on the same sentence and let them choose.
 ## Uninstall
 
 `python3 install.py uninstall` removes the hooks, commands and skills it added.
-`--purge` also deletes `~/.readback`. The `venv/` and `models/` folders stay in the
-repo until the user deletes the folder.
+`--purge` also deletes `~/.readback` (settings, logs and the voice environment).
+The `models/` folder stays in the repo until the user deletes the repo.
 
 ## Working on the code
 
@@ -72,4 +72,5 @@ repo until the user deletes the folder.
   `adapters/` holds one small file per agent. `core/say.py` is the only file
   that knows about Kokoro.
 - Hooks must never make the agent fail: catch the error, log it, exit 0.
-- Never commit `models/` or `venv/`.
+- Never commit `models/`. The voice environment lives in `~/.readback/venv`, outside
+  the repo: espeak-ng fails silently when the environment sits at a long path.

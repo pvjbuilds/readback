@@ -30,7 +30,7 @@ cd readback
 python3 install.py
 ```
 
-The installer sets up a Python environment, downloads the voice model
+The installer sets up a Python environment in `~/.readback`, downloads the voice model
 (349 MB, pinned and checksum-verified, see [MODELS.md](MODELS.md)), connects
 every agent it finds, and plays a short test. Running it again is safe.
 `python3 install.py verify` checks your install without changing anything, and
