@@ -28,7 +28,7 @@ def backup(path):
     target = path.with_name(path.name + '.readback-bak')
     if path.exists() and not target.exists(): shutil.copy2(path, target)
 def write(path, text): path.parent.mkdir(parents=True, exist_ok=True); path.write_text(text)
-def venv_python(): return ROOT / ('venv/Scripts/python.exe' if os.name == 'nt' else 'venv/bin/python')
+def venv_python(): return rb.venv_python()
 def preflight():
     if sys.version_info < (3,9): raise RuntimeError('Python 3.9 or newer is required')
     if not shutil.which('uv') and os.environ.get('READBACK_SKIP_VENV') != '1':
@@ -38,7 +38,7 @@ def install_venv():
     if os.environ.get('READBACK_SKIP_VENV') == '1': return 'skipped'
     py = venv_python()
     if py.exists() and subprocess.run([str(py), '-c', 'import kokoro_onnx'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0: return 'ready'
-    subprocess.run(['uv', 'venv', str(ROOT/'venv'), '--python', '3.12'], check=True)
+    subprocess.run(['uv', 'venv', str(rb.home()/'venv'), '--python', '3.12'], check=True)
     subprocess.run(['uv','pip','install','--python',str(py),'kokoro-onnx==0.4.7','soundfile'], check=True)
     return 'ready'
 def install_models():
@@ -145,7 +145,7 @@ def uninstall(purge):
             start=match.start(); before=text[:start]; before=re.sub(r'# Readback completion notifications\.\n$', '', before)
             write(p,before+text[match.end():].lstrip('\n'))
     if purge: shutil.rmtree(rb.home(), ignore_errors=True)
-    print('Uninstalled integrations. To remove models and venv, delete '+str(ROOT/'models')+' and '+str(ROOT/'venv'))
+    print('Uninstalled integrations.'+('' if purge else ' The voice environment stays in '+str(rb.home())+' (use --purge to delete it).')+' The model files stay in '+str(ROOT/'models')+' until you delete the repo.')
 def main():
     parser=argparse.ArgumentParser(); sub=parser.add_subparsers(dest='action')
     ins=sub.add_parser('install'); ins.add_argument('--agents',default='auto'); ins.add_argument('--no-sound',action='store_true')

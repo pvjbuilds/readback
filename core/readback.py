@@ -9,6 +9,8 @@ DEFAULTS = {'enabled': False, 'voice': 'bm_george', 'speed': 1.3, 'min_chars': 1
 
 def home(): return Path(os.environ.get('READBACK_HOME', str(Path.home() / '.readback'))).expanduser()
 def state(): return home() / 'state'
+# The venv lives under READBACK_HOME, not the repo: espeak-ng fails silently when the venv sits at a long path.
+def venv_python(): return home() / ('venv/Scripts/python.exe' if os.name == 'nt' else 'venv/bin/python')
 def load_config(path=None):
     cfg = DEFAULTS.copy()
     try:
@@ -30,18 +32,6 @@ def save_config(cfg):
         os.replace(tmp, p)
     finally:
         if os.path.exists(tmp): os.unlink(tmp)
-
-def espeak_data_path(data, limit=120):
-    # espeak-ng keeps its data path in a fixed-size buffer; a longer path fails with no clear error.
-    if len(data) <= limit: return data
-    link = home() / 'espeak-ng-data'; link.parent.mkdir(parents=True, exist_ok=True)
-    if link.is_symlink() or link.is_file(): link.unlink()
-    elif link.is_dir() and (link / '.source').exists() and (link / '.source').read_text() != data: shutil.rmtree(link)
-    if not link.exists():
-        try: link.symlink_to(data, target_is_directory=True)
-        except OSError:  # Windows without symlink rights: copy once (about 10 MB)
-            shutil.copytree(data, link); (link / '.source').write_text(data)
-    return str(link)
 
 def log(source, session, result):
     state().mkdir(parents=True, exist_ok=True)
@@ -147,7 +137,7 @@ def play(path):
 def worker():
     cfg = load_config(); s = state(); s.mkdir(parents=True, exist_ok=True)
     (s / 'worker.pid').write_text(str(os.getpid()))
-    py = Path(cfg['home']) / ('venv/Scripts/python.exe' if os.name == 'nt' else 'venv/bin/python')
+    py = venv_python()
     wav = s / ('render-' + str(os.getpid()) + '.wav')
     try:
         with (s / 'last.txt').open('rb') as f:
@@ -190,7 +180,7 @@ def main():
             subprocess.Popen([sys.executable, str(Path(__file__).resolve()), '_replay'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **detached()); print('Replaying.')
     elif cmd == '_replay': killpid('player.pid'); play(s/'last.wav')
     elif cmd == 'voices':
-        py = Path(cfg['home']) / ('venv/Scripts/python.exe' if os.name == 'nt' else 'venv/bin/python')
+        py = venv_python()
         subprocess.run([str(py), str(Path(cfg['home'])/'core/say.py'), '--list'], check=True)
     elif cmd in ('voice','speed','set'):
         key = args.pop(0) if cmd == 'set' and args else cmd
