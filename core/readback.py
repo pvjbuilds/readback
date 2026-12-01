@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULTS = {'enabled': False, 'voice': 'bm_george', 'speed': 1.3, 'min_chars': 120, 'max_words_per_line': 30, 'dedupe_seconds': 30, 'wake_quiet_seconds': 300, 'chime': True, 'home': str(ROOT), 'codex_forward_notify': []}
+DEFAULTS = {'enabled': False, 'voice': 'bm_george', 'speed': 1.3, 'min_chars': 120, 'max_words_per_line': 30, 'dedupe_seconds': 30, 'wake_quiet_seconds': 300, 'chime': True, 'home': str(ROOT), 'codex_forward_notify': [], 'skip_lines': []}
 
 def home(): return Path(os.environ.get('READBACK_HOME', str(Path.home() / '.readback'))).expanduser()
 def state(): return home() / 'state'
@@ -19,7 +19,7 @@ def load_config(path=None):
         for k, default in DEFAULTS.items():
             v = data.get(k, default)
             valid = type(v) is type(default) or (type(default) is float and type(v) is int)
-            if k == 'codex_forward_notify': valid = isinstance(v, list) and all(isinstance(x, str) for x in v)
+            if k in ('codex_forward_notify', 'skip_lines'): valid = isinstance(v, list) and all(isinstance(x, str) for x in v)
             if valid: cfg[k] = v
     except (OSError, ValueError, TypeError): pass
     return cfg
@@ -39,6 +39,9 @@ def log(source, session, result):
 
 def extract(text, cfg):
     if not isinstance(text, str) or len(text.strip()) < cfg['min_chars']: return ''
+    for pattern in cfg.get('skip_lines', []):  # user regexes for lines meant to be seen, not heard
+        try: text = re.sub(pattern + r'.*$', '', text, flags=re.M)
+        except re.error: pass
     text = re.sub(r'<oai-mem-citation>.*?</oai-mem-citation>', '', text, flags=re.S)
     text = re.sub(r'```.*?(?:```|\Z)|~~~.*?(?:~~~|\Z)', '', text, flags=re.S)
     text = re.sub(r'^\s*(?:-\s*)?::?codex-[^\n]*', '', text, flags=re.M)

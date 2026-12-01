@@ -12,6 +12,12 @@ with tempfile.TemporaryDirectory() as d:
     assert r.extract(text,c)=='446 MB freed today.\nUse slash readback for next steps.'
     assert r.extract('One meaningful line',c)=='One meaningful line.'
     c['min_chars']=120; assert r.extract('Too short here',c)==''
+    # skip_lines: a status line the user only wants to see, matched on the raw reply.
+    c['min_chars']=0; c['skip_lines']=[r'^STATUS: ']
+    assert r.extract('STATUS: 25% used this week\nThe build passed cleanly today\nNothing needs your call now',c)=='The build passed cleanly today.\nNothing needs your call now.'
+    p.write_text(json.dumps({'skip_lines':'notalist'})); assert r.load_config(p)['skip_lines']==[]
+    p.write_text(json.dumps({'skip_lines':['ok',5]})); assert r.load_config(p)['skip_lines']==[]
+    p.write_text(json.dumps({'skip_lines':['(']})); assert r.extract('( broken pattern line here\nSecond real line here',{**r.load_config(p),'min_chars':0})!=''
     assert r.player_cmd('a','darwin')==['afplay','a']
     assert r.player_cmd('a','linux',lambda x: x=='aplay')==['aplay','a']
     os.environ['READBACK_HOME']=d; assert r.player_cmd('a','linux',lambda x: None) is None

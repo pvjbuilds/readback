@@ -44,6 +44,7 @@ All through `python3 core/readback.py` (run from the repo, or with its full path
 | "slower / faster" | `speed 1.1` (0.5 to 2.0, default 1.3) |
 | "it talks too much after background tasks" | `set wake_quiet_seconds 600` |
 | "skip short replies" | `set min_chars 200` |
+| "don't read out my status line" | `set skip_lines '["^STATUS:"]'` (regexes; a matching line is dropped) |
 | "what's the setup" | `status` |
 
 Voice is a matter of taste: when the user wants a different voice, play two
