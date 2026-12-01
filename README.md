@@ -117,3 +117,7 @@ file (`CLAUDE.md`, `AGENTS.md`).
 Voice model: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad
 (Apache 2.0), packaged for ONNX by
 [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx).
+
+## License
+
+MIT, see [LICENSE](LICENSE). The Kokoro voice model keeps its own Apache 2.0 license.
